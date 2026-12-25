@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Tracker (design mock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f7f7f5; --line: #e4e4e0; --line-strong: #cfcfc9;
+    --text: #1c1c1a; --muted: #6b6b66; --faint: #9a9a94;
+    --accent: #0f6b5c; --accent-soft: #e6f1ee;
+    --saved: #8a8a84; --applied: #2f6fb3; --interview: #b7791f; --offer: #2e7d4f; --rejected: #b0483f;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font: 14px/1.45 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 12px; }
+
+  /* ---- shell ---- */
+  .app { display: grid; grid-template-columns: 216px 1fr; height: 100vh; }
+  .side { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 14px 10px; overflow-y: auto; }
+  .brand { font-weight: 600; font-size: 15px; padding: 4px 8px 14px; display: flex; align-items: center; gap: 8px; }
+  .brand i { width: 18px; height: 18px; border-radius: 4px; background: var(--accent); display: inline-block; }
+  .nav button, .cities button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; border: 0; background: none; border-radius: 4px; text-align: left; color: var(--muted); }
+  .nav button:hover, .cities button:hover { background: #ededea; color: var(--text); }
+  .nav button[aria-current="page"], .cities button[aria-pressed="true"] { background: #e9e9e5; color: var(--text); font-weight: 500; }
+  .side h2 { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 18px 8px 6px; }
+  .count { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .side .foot { margin-top: auto; padding: 12px 8px 2px; font-size: 12px; color: var(--faint); border-top: 1px solid var(--line); }
+
+  .main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .top h1 { font-size: 16px; font-weight: 600; margin-right: auto; }
+  .top h1 span { color: var(--faint); font-weight: 400; font-size: 13px; margin-left: 8px; }
+  .input { height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 5px; background: #fff; min-width: 0; }
+  .btn { height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 5px; background: #fff; font-weight: 500; white-space: nowrap; }
+  .btn:hover { background: var(--panel); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #0c5a4d; }
+  .view { flex: 1; min-height: 0; display: none; }
+  .view.on { display: flex; }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--c); }
+  .status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  [data-s="saved"] { --c: var(--saved); } [data-s="applied"] { --c: var(--applied); } [data-s="interview"] { --c: var(--interview); } [data-s="offer"] { --c: var(--offer); } [data-s="rejected"] { --c: var(--rejected); }
+  .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; line-height: 20px; white-space: nowrap; }
+  .due { color: var(--rejected); font-weight: 500; }
+
+  /* ---- board ---- */
+  #board { overflow-x: auto; padding: 14px 16px; gap: 12px; align-items: flex-start; }
+  .col { flex: 1 0 232px; max-width: 300px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; max-height: 100%; }
+  .col header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 600; font-size: 13px; border-bottom: 1px solid var(--line); }
+  .col header .count { margin-left: auto; }
+  .cards { padding: 8px; display: grid; gap: 8px; overflow-y: auto; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 10px; text-align: left; width: 100%; display: grid; gap: 4px; }
+  .card:hover { border-color: var(--line-strong); }
+  .card b { font-weight: 600; }
+  .card .role { color: var(--muted); font-size: 13px; }
+  .card .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .card .meta .when { margin-left: auto; }
+  .empty { color: var(--faint); font-size: 13px; padding: 14px 8px; text-align: center; }
+
+  /* ---- list ---- */
+  #list { overflow: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { position: sticky; top: 0; background: #fff; text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tbody tr { cursor: pointer; } tbody tr:hover { background: var(--panel); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td b { font-weight: 600; }
+
+  /* ---- map ---- */
+  #map { min-height: 0; }
+  .rows { width: 360px; flex-shrink: 0; border-right: 1px solid var(--line); overflow-y: auto; }
+  .row { width: 100%; display: grid; gap: 2px; text-align: left; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--line); background: #fff; }
+  .row:hover { background: var(--panel); } .row.sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .row .l1 { display: flex; justify-content: space-between; gap: 8px; } .row .l2 { color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
+  #leaflet { flex: 1; min-width: 0; background: #eceae4; }
+  .legend { position: absolute; z-index: 500; right: 12px; bottom: 22px; background: #fff; border: 1px solid var(--line-strong); border-radius: 5px; padding: 8px 10px; display: grid; gap: 4px; font-size: 12px; }
+  .mapwrap { position: relative; flex: 1; display: flex; min-width: 0; }
+  .leaflet-container { font: inherit; } .leaflet-popup-content { margin: 10px 12px; font-size: 13px; }
+  .leaflet-popup-content-wrapper { border-radius: 5px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+
+  /* ---- drawer ---- */
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: #fff; border-left: 1px solid var(--line-strong); z-index: 1000; display: none; flex-direction: column; }
+  .drawer.on { display: flex; }
+  .drawer header { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .drawer header div { margin-right: auto; } .drawer h2 { font-size: 17px; font-weight: 600; } .drawer header p { color: var(--muted); }
+  .drawer .body { padding: 14px 16px; overflow-y: auto; display: grid; gap: 16px; }
+  dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 13px; } dt { color: var(--muted); } dd { margin: 0; }
+  .drawer h3 { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+  .timeline { list-style: none; padding: 0; display: grid; gap: 8px; font-size: 13px; }
+  .timeline li { display: flex; gap: 8px; align-items: center; } .timeline time { margin-left: auto; color: var(--muted); }
+  .notes { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 10px; font-size: 13px; color: var(--muted); }
+
+  .mock-note { background: #fffbe6; border-bottom: 1px solid #eadf9c; padding: 6px 16px; font-size: 12px; color: #6b5d00; }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .side { flex-direction: row; align-items: center; padding: 8px; gap: 4px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .side h2, .cities, .side .foot { display: none; } .brand { padding: 0 8px; } .nav { display: flex; gap: 2px; }
+    .main { height: calc(100vh - 49px); } .top { flex-wrap: wrap; } .top .input { flex: 1; }
+    #map { flex-direction: column-reverse; } .rows { width: 100%; height: 45%; border-right: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i></i>Job Tracker</div>
+    <nav class="nav" aria-label="Views">
+      <button data-view="board" aria-current="page">Board</button>
+      <button data-view="list">List</button>
+      <button data-view="map">Map</button>
+    </nav>
+    <h2>Cities</h2>
+    <div class="cities" id="cities"></div>
+    <div class="foot">Demo data · invented companies</div>
+  </aside>
+
+  <div class="main">
+    <div class="mock-note">Design mock: the map here uses OpenStreetMap as a stand-in; the real app will use Google Maps. Dragging cards and adding jobs are not wired up.</div>
+    <div class="top">
+      <h1 id="title">Board <span id="sub"></span></h1>
+      <input class="input" id="q" type="search" placeholder="Search company or role" aria-label="Search">
+      <select class="input" id="mode" aria-label="Work mode"><option value="">Any work mode</option><option>Onsite</option><option>Hybrid</option><option>Remote</option></select>
+      <button class="btn primary" type="button">Add job</button>
+    </div>
+
+    <section class="view on" id="board" aria-label="Board"></section>
+    <section class="view" id="list" aria-label="List"></section>
+    <section class="view" id="map" aria-label="Map">
+      <div class="rows" id="rows"></div>
+      <div class="mapwrap"><div id="leaflet"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Job details"></aside>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const STATUSES = [['saved', 'Saved'], ['applied', 'Applied'], ['interview', 'Interview'], ['offer', 'Offer'], ['rejected', 'Rejected']];
+const LABEL = Object.fromEntries(STATUSES);
+const COLOR = { saved: '#8a8a84', applied: '#2f6fb3', interview: '#b7791f', offer: '#2e7d4f', rejected: '#b0483f' };
+const J = (company, role, status, city, area, mode, lat, lng, lpa, source, applied, next, nextOn, notes) => ({ company, role, status, city, area, mode, lat, lng, lpa, source, applied, next, nextOn, notes });
+const JOBS = [
+  J('Kaveri Systems', 'Senior Angular Developer', 'interview', 'Bengaluru', 'Koramangala', 'Hybrid', 12.9352, 77.6245, '18–24', 'LinkedIn', '18 Nov', 'Technical round 2', '9 Dec', 'Round 1 went well. They asked about Signals and change detection.'),
+  J('Brightlane', 'Frontend Engineer (Angular)', 'applied', 'Pune', 'Hinjawadi', 'Hybrid', 18.5913, 73.7389, '16–20', 'Naukri', '29 Nov', 'Follow up with recruiter', '8 Dec', ''),
+  J('Tessel Health', 'Angular Developer', 'applied', 'Hyderabad', 'HITEC City', 'Onsite', 17.4435, 78.3772, '15–19', 'Company site', '1 Dec', 'Follow up', '10 Dec', ''),
+  J('Monsoon Pay', 'Senior Frontend Engineer', 'interview', 'Mumbai', 'BKC', 'Hybrid', 19.0669, 72.8693, '22–28', 'Referral', '12 Nov', 'System design round', '11 Dec', 'Payments team. Referred by a former colleague.'),
+  J('Orbitry', 'Angular Developer', 'saved', 'Bengaluru', 'Whitefield', 'Onsite', 12.9698, 77.75, '14–18', 'LinkedIn', '', 'Apply', '7 Dec', ''),
+  J('Saffron Stack', 'UI Engineer', 'saved', 'Pune', 'Kharadi', 'Hybrid', 18.5515, 73.9348, '15–20', 'LinkedIn', '', 'Tailor resume and apply', '8 Dec', ''),
+  J('Lumen Grid', 'Frontend Developer', 'rejected', 'Hyderabad', 'Gachibowli', 'Onsite', 17.4401, 78.3489, '14–17', 'Naukri', '4 Nov', '', '', 'Rejected after screening; wanted React experience.'),
+  J('Pinecrest Software', 'Senior Angular Developer', 'offer', 'Pune', 'Baner', 'Hybrid', 18.559, 73.7868, '21', 'Referral', '28 Oct', 'Reply to offer', '9 Dec', 'Offer received 3 Dec. Negotiating joining date.'),
+  J('Harbour Analytics', 'Angular Developer', 'applied', 'Mumbai', 'Powai', 'Onsite', 19.1176, 72.906, '16–20', 'LinkedIn', '30 Nov', 'Follow up', '9 Dec', ''),
+  J('Zephyr Works', 'Frontend Engineer', 'applied', 'Remote', '', 'Remote', null, null, '18–22', 'Company site', '27 Nov', 'Take-home task due', '8 Dec', 'Take-home: build a small dashboard.'),
+  J('Indus Loop', 'Angular Developer', 'interview', 'Bengaluru', 'HSR Layout', 'Hybrid', 12.9116, 77.6389, '17–21', 'Naukri', '20 Nov', 'HR round', '10 Dec', ''),
+  J('Quillbyte', 'Software Engineer, Frontend', 'saved', 'Hyderabad', 'Madhapur', 'Hybrid', 17.4483, 78.3915, '16–22', 'LinkedIn', '', 'Apply', '9 Dec', ''),
+  J('Nimbus Freight', 'Angular Developer', 'rejected', 'Mumbai', 'Andheri East', 'Onsite', 19.1136, 72.8697, '13–16', 'Naukri', '2 Nov', '', '', 'No response after first call.'),
+  J('Corallis', 'Senior UI Developer', 'applied', 'Bengaluru', 'Indiranagar', 'Remote', 12.9719, 77.6412, '20–26', 'Referral', '2 Dec', 'Follow up', '12 Dec', ''),
+].map((j, i) => ({ id: i, ...j }));
+
+const state = { view: 'board', city: '', q: '', mode: '', sel: null };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const status = (s) => `<span class="status" data-s="${s}"><span class="dot"></span>${LABEL[s]}</span>`;
+const isDue = (j) => ['7 Dec', '8 Dec'].includes(j.nextOn);
+const visible = () => JOBS.filter((j) => (!state.city || j.city === state.city) && (!state.mode || j.mode === state.mode) && (!state.q || (j.company + ' ' + j.role).toLowerCase().includes(state.q)));
+
+function renderSide() {
+  const cities = ['Pune', 'Bengaluru', 'Hyderabad', 'Mumbai', 'Remote'];
+  $('cities').innerHTML = [['', 'All cities', JOBS.length], ...cities.map((c) => [c, c, JOBS.filter((j) => j.city === c).length])]
+    .map(([v, label, n]) => `<button type="button" data-city="${v}" aria-pressed="${state.city === v}">${label}<span class="count">${n}</span></button>`).join('');
+}
+
+function renderBoard(jobs) {
+  $('board').innerHTML = STATUSES.map(([s, label]) => {
+    const items = jobs.filter((j) => j.status === s);
+    return `<div class="col" data-s="${s}"><header><span class="dot"></span>${label}<span class="count">${items.length}</span></header><div class="cards">${
+      items.map((j) => `<button class="card" type="button" data-id="${j.id}"><b>${esc(j.company)}</b><span class="role">${esc(j.role)}</span>
+        <span class="meta"><span class="tag">${j.city}</span>${j.city === 'Remote' ? '' : `<span class="tag">${j.mode}</span>`}${j.nextOn ? `<span class="when ${isDue(j) ? 'due' : ''}">${esc(j.next)} · ${j.nextOn}</span>` : ''}</span></button>`).join('') || '<p class="empty">Nothing here</p>'
+    }</div></div>`;
+  }).join('');
+}
+
+function renderList(jobs) {
+  $('list').innerHTML = `<table><thead><tr><th>Company</th><th>Role</th><th>Status</th><th>City</th><th>Work mode</th><th class="num">Salary (LPA)</th><th>Source</th><th>Applied</th><th>Next action</th></tr></thead><tbody>${
+    jobs.map((j) => `<tr data-id="${j.id}"><td><b>${esc(j.company)}</b></td><td>${esc(j.role)}</td><td>${status(j.status)}</td><td>${j.city}${j.area ? ', ' + j.area : ''}</td><td>${j.mode}</td><td class="num">${j.lpa}</td><td>${j.source}</td><td>${j.applied || '–'}</td><td class="${isDue(j) ? 'due' : ''}">${j.nextOn ? esc(j.next) + ' · ' + j.nextOn : '–'}</td></tr>`).join('')
+  }</tbody></table>`;
+}
+
+let map, layer; const markers = {};
+function renderMap(jobs) {
+  $('rows').innerHTML = jobs.map((j) => `<button class="row ${state.sel === j.id ? 'sel' : ''}" type="button" data-row="${j.id}"><span class="l1"><b>${esc(j.company)}</b>${status(j.status)}</span><span class="l2"><span>${esc(j.role)}</span><span>${j.city}${j.area ? ', ' + j.area : ''}</span></span></button>`).join('') || '<p class="empty">No jobs match</p>';
+  $('legend').innerHTML = STATUSES.map(([s]) => status(s)).join('');
+  if (typeof L === 'undefined') { $('leaflet').innerHTML = '<p class="empty">Map could not load (offline)</p>'; return; }
+  if (!map) {
+    map = L.map('leaflet', { zoomControl: true }).setView([16.4, 76.2], 6);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+  }
+  layer.clearLayers();
+  jobs.filter((j) => j.lat).forEach((j) => {
+    markers[j.id] = L.circleMarker([j.lat, j.lng], { radius: state.sel === j.id ? 10 : 7, color: '#fff', weight: 2, fillColor: COLOR[j.status], fillOpacity: 1 })
+      .bindPopup(`<b>${esc(j.company)}</b><br>${esc(j.role)}<br>${j.area}, ${j.city} · ${LABEL[j.status]}`)
+      .on('click', () => { state.sel = j.id; render(); markers[j.id].openPopup(); }).addTo(layer);
+  });
+  setTimeout(() => map.invalidateSize(), 0);
+}
+
+function openDrawer(j) {
+  const steps = STATUSES.map(([s]) => s); const upto = j.status === 'rejected' ? ['saved', 'applied', 'rejected'] : steps.slice(0, steps.indexOf(j.status) + 1);
+  $('drawer').innerHTML = `<header><div><h2>${esc(j.company)}</h2><p>${esc(j.role)}</p></div><button class="btn" type="button">Edit</button><button class="btn" type="button" id="close" aria-label="Close">Close</button></header>
+    <div class="body">
+      <dl><dt>Status</dt><dd>${status(j.status)}</dd><dt>Location</dt><dd>${j.area ? j.area + ', ' : ''}${j.city}</dd><dt>Work mode</dt><dd>${j.mode}</dd><dt>Salary</dt><dd>${j.lpa} LPA</dd><dt>Source</dt><dd>${j.source}</dd><dt>Applied on</dt><dd>${j.applied || 'Not yet'}</dd><dt>Next action</dt><dd class="${isDue(j) ? 'due' : ''}">${j.nextOn ? esc(j.next) + ' · ' + j.nextOn : 'None'}</dd><dt>Job link</dt><dd class="mono">example.com/careers/${j.id + 1041}</dd></dl>
+      <div><h3>Timeline</h3><ul class="timeline">${upto.map((s, i) => `<li>${status(s)}<time>${i === 0 ? 'Added' : ''} ${j.applied || '6 Dec'}</time></li>`).join('')}</ul></div>
+      <div><h3>Notes</h3><p class="notes">${esc(j.notes) || 'No notes yet.'}</p></div>
+    </div>`;
+  $('drawer').classList.add('on'); $('close').focus();
+}
+
+function render() {
+  const jobs = visible();
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === state.view));
+  document.querySelectorAll('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === state.view ? 'page' : 'false'));
+  $('title').firstChild.textContent = state.view[0].toUpperCase() + state.view.slice(1) + ' ';
+  $('sub').textContent = `${jobs.length} of ${JOBS.length} jobs${state.city ? ' · ' + state.city : ''}`;
+  renderSide();
+  if (state.view === 'board') renderBoard(jobs); if (state.view === 'list') renderList(jobs); if (state.view === 'map') renderMap(jobs);
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-view],[data-city],[data-id],[data-row],#close');
+  if (!t) return;
+  if (t.id === 'close') return $('drawer').classList.remove('on');
+  if (t.dataset.view) { state.view = t.dataset.view; return render(); }
+  if (t.dataset.city !== undefined) { state.city = t.dataset.city; return render(); }
+  if (t.dataset.id !== undefined) return openDrawer(JOBS[+t.dataset.id]);
+  if (t.dataset.row !== undefined) {
+    const j = JOBS[+t.dataset.row]; state.sel = j.id; render();
+    if (map && j.lat) { map.flyTo([j.lat, j.lng], 12, { duration: .6 }); markers[j.id] && markers[j.id].openPopup(); }
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('drawer').classList.remove('on'); });
+$('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
+$('mode').addEventListener('change', (e) => { state.mode = e.target.value; render(); });
+render();
+</script>
+</body>
+</html>
