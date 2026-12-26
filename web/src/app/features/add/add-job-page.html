@@ -1,0 +1,79 @@
+<h1>Add job</h1>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div class="field">
+    <label for="company">Company</label>
+    <input
+      id="company"
+      formControlName="company"
+      autocomplete="off"
+      required
+      [attr.aria-invalid]="showError('company')"
+      [attr.aria-describedby]="showError('company') ? 'company-error' : null"
+    />
+    @if (showError('company')) {
+      <p class="error" id="company-error">Enter the company name.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="role">Role</label>
+    <input
+      id="role"
+      formControlName="role"
+      autocomplete="off"
+      required
+      [attr.aria-invalid]="showError('role')"
+      [attr.aria-describedby]="showError('role') ? 'role-error' : null"
+    />
+    @if (showError('role')) {
+      <p class="error" id="role-error">Enter the role.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="url">Job link (optional)</label>
+    <input
+      id="url"
+      type="url"
+      formControlName="url"
+      autocomplete="off"
+      placeholder="https://"
+      [attr.aria-invalid]="showError('url')"
+      [attr.aria-describedby]="showError('url') ? 'url-error' : null"
+    />
+    @if (showError('url')) {
+      <p class="error" id="url-error">Use a full link starting with https:// or http://.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="city">City (optional)</label>
+    <input id="city" formControlName="city" autocomplete="off" />
+  </div>
+
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" formControlName="status">
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ labels[status] }}</option>
+      }
+    </select>
+  </div>
+
+  @if (form.controls.status.value !== 'saved') {
+    <div class="field">
+      <label for="applied-on">Applied on</label>
+      <input id="applied-on" type="date" formControlName="appliedOn" />
+    </div>
+  }
+
+  @if (failed()) {
+    <p class="error" role="alert">The job could not be saved. Please try again.</p>
+  }
+
+  <div class="actions">
+    <button type="submit" class="primary">Save job</button>
+    <a routerLink="/board">Cancel</a>
+  </div>
+</form>

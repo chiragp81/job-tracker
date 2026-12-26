@@ -14,6 +14,7 @@ export class Shell {
     { path: '/board', label: 'Board' },
     { path: '/list', label: 'List' },
     { path: '/map', label: 'Map' },
+    { path: '/add', label: 'Add job' },
   ];
 
   constructor() {

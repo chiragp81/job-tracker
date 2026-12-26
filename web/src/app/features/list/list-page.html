@@ -14,10 +14,16 @@
     <tbody>
       @for (job of jobs(); track job.id) {
         <tr>
-          <td>{{ job.company }}</td>
+          <td>
+            @if (job.url) {
+              <a [href]="job.url" target="_blank" rel="noopener noreferrer">{{ job.company }}</a>
+            } @else {
+              {{ job.company }}
+            }
+          </td>
           <td>{{ job.role }}</td>
-          <td>{{ labels[job.status] }}</td>
-          <td>{{ job.city ?? 'Remote' }}</td>
+          <td><app-status-select [job]="job" /></td>
+          <td>{{ job.city ?? (job.workMode === 'remote' ? 'Remote' : 'Not set') }}</td>
           <td>{{ job.appliedOn ? (job.appliedOn | date: 'd MMM y') : 'Not yet' }}</td>
         </tr>
       }

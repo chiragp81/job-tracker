@@ -25,7 +25,7 @@ export interface JobDraft {
   company: string;
   role: string;
   status: JobStatus;
-  workMode: WorkMode;
+  workMode: WorkMode | null;
   city: string | null;
   location: JobLocation | null;
   url: string | null;

@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Job, JOB_STATUSES, JobDraft, updateJob } from './job.model';
+import { toIsoDay } from '../iso-day';
+import { Job, JOB_STATUSES, JobDraft, JobStatus, updateJob } from './job.model';
 import { JobsRepository } from './jobs.repository';
 
 /** Shared job state. Pages read the signals and change data only through these methods. */
@@ -9,8 +10,11 @@ export class JobsStore {
   private readonly items = signal<Job[]>([]);
   private readonly loadState = signal<'loading' | 'ready' | 'error'>('loading');
 
+  private readonly statusFailed = signal(false);
+
   readonly jobs = this.items.asReadonly();
   readonly state = this.loadState.asReadonly();
+  readonly statusSaveFailed = this.statusFailed.asReadonly();
   readonly columns = computed(() =>
     JOB_STATUSES.map((status) => ({
       status,
@@ -45,6 +49,18 @@ export class JobsStore {
     } catch (error) {
       this.replace(previous);
       throw error;
+    }
+  }
+
+  /** Moves a job along. Leaving "saved" without a date means it was applied to today. */
+  async setStatus(id: string, status: JobStatus): Promise<void> {
+    const job = this.items().find((item) => item.id === id);
+    const applying = status === 'applied' && !job?.appliedOn;
+    try {
+      await this.update(id, applying ? { status, appliedOn: toIsoDay(new Date()) } : { status });
+      this.statusFailed.set(false);
+    } catch {
+      this.statusFailed.set(true);
     }
   }
 

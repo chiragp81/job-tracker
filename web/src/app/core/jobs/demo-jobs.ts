@@ -1,13 +1,10 @@
+import { toIsoDay } from '../iso-day';
 import { JobDraft } from './job.model';
 
 /** Sample data with invented companies. Dates are relative to `today` so the demo never looks stale. */
 export function demoJobs(today: Date): JobDraft[] {
-  const day = (offset: number): string => {
-    const date = new Date(
-      Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() + offset),
-    );
-    return date.toISOString().slice(0, 10);
-  };
+  const day = (offset: number): string =>
+    toIsoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset));
 
   return [
     {

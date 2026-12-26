@@ -22,6 +22,11 @@ export const routes: Routes = [
         title: 'Map | Job Tracker',
         loadComponent: () => import('./features/map/map-page').then((m) => m.MapPage),
       },
+      {
+        path: 'add',
+        title: 'Add job | Job Tracker',
+        loadComponent: () => import('./features/add/add-job-page').then((m) => m.AddJobPage),
+      },
       { path: '**', redirectTo: 'board' },
     ],
   },

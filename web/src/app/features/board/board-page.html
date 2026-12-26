@@ -9,6 +9,7 @@
           <li>
             <strong>{{ job.company }}</strong>
             <span>{{ job.role }}</span>
+            <app-status-select [job]="job" />
           </li>
         }
       </ul>
