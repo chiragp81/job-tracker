@@ -1,0 +1,26 @@
+<h1>List</h1>
+
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Company</th>
+        <th scope="col">Role</th>
+        <th scope="col">Status</th>
+        <th scope="col">City</th>
+        <th scope="col">Applied</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (job of jobs(); track job.id) {
+        <tr>
+          <td>{{ job.company }}</td>
+          <td>{{ job.role }}</td>
+          <td>{{ labels[job.status] }}</td>
+          <td>{{ job.city ?? 'Remote' }}</td>
+          <td>{{ job.appliedOn ? (job.appliedOn | date: 'd MMM y') : 'Not yet' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

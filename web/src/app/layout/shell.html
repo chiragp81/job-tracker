@@ -1,0 +1,27 @@
+<aside>
+  <p class="brand">Job Tracker</p>
+  <nav aria-label="Views">
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+        link.label
+      }}</a>
+    }
+  </nav>
+</aside>
+
+<main>
+  @switch (store.state()) {
+    @case ('loading') {
+      <p role="status">Loading jobs…</p>
+    }
+    @case ('error') {
+      <p role="alert">
+        Your jobs could not be loaded.
+        <button type="button" (click)="store.load()">Try again</button>
+      </p>
+    }
+    @case ('ready') {
+      <router-outlet />
+    }
+  }
+</main>

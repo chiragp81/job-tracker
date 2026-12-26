@@ -1,20 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { App } from './app';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { appConfig } from './app.config';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideRouter([])],
-    }).compileComponents();
+describe('App routes', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: appConfig.providers });
   });
 
-  it('renders the application name', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+  it.each([
+    ['/', 'Board'],
+    ['/list', 'List'],
+    ['/map', 'Map'],
+    ['/unknown', 'Board'],
+  ])('opens %s on the %s page with seeded jobs', async (url, heading) => {
+    const harness = await RouterTestingHarness.create(url);
+    await harness.fixture.whenStable();
 
-    const heading = (fixture.nativeElement as HTMLElement).querySelector('h1');
-    expect(heading?.textContent).toContain('Job Tracker');
+    const page = harness.fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('h1')?.textContent).toContain(heading);
+    expect(page.textContent).toContain('Kaveri Systems');
   });
 });

@@ -1,0 +1,7 @@
+<h1>Map</h1>
+
+<ul>
+  @for (job of located(); track job.id) {
+    <li>{{ job.company }}: {{ job.location?.address }}</li>
+  }
+</ul>

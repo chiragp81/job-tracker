@@ -1,0 +1,17 @@
+<h1>Board</h1>
+
+<div class="columns">
+  @for (column of columns(); track column.status) {
+    <section>
+      <h2>{{ labels[column.status] }} ({{ column.jobs.length }})</h2>
+      <ul>
+        @for (job of column.jobs; track job.id) {
+          <li>
+            <strong>{{ job.company }}</strong>
+            <span>{{ job.role }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>
