@@ -17,7 +17,7 @@
     @case ('error') {
       <p role="alert">
         Your jobs could not be loaded.
-        <button type="button" (click)="store.load()">Try again</button>
+        <button matButton type="button" (click)="store.load()">Try again</button>
       </p>
     }
     @case ('ready') {

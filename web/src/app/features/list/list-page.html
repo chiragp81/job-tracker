@@ -22,7 +22,7 @@
             }
           </td>
           <td>{{ job.role }}</td>
-          <td><app-status-select [job]="job" /></td>
+          <td><app-status-menu [job]="job" /></td>
           <td>{{ job.city ?? (job.workMode === 'remote' ? 'Remote' : 'Not set') }}</td>
           <td>{{ job.appliedOn ? (job.appliedOn | date: 'd MMM y') : 'Not yet' }}</td>
         </tr>

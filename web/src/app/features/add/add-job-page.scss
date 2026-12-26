@@ -1,12 +1,7 @@
 form {
   display: grid;
-  gap: 14px;
-  max-width: 420px;
-}
-
-.field {
-  display: grid;
   gap: 4px;
+  max-width: 420px;
 }
 
 .error {
@@ -16,18 +11,5 @@ form {
 
 .actions {
   display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.primary {
-  padding: 7px 14px;
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #fff;
-  cursor: pointer;
-}
-
-a {
-  color: inherit;
+  gap: 8px;
 }

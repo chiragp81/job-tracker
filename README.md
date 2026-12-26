@@ -6,7 +6,7 @@ Work in progress. The structure, data layer and demo data are in place; the scre
 
 ## Stack
 
-- Angular 22, TypeScript 6, Signals
+- Angular 22, TypeScript 6, Signals, Angular Material
 - Vitest for unit tests, ESLint and Prettier
 - Node 24 (see `.nvmrc`)
 

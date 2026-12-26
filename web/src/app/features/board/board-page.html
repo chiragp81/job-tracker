@@ -8,8 +8,8 @@
         @for (job of column.jobs; track job.id) {
           <li>
             <strong>{{ job.company }}</strong>
-            <span>{{ job.role }}</span>
-            <app-status-select [job]="job" />
+            <span class="role">{{ job.role }}</span>
+            <app-status-menu [job]="job" />
           </li>
         }
       </ul>

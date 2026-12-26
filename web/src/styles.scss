@@ -1,3 +1,5 @@
+@use '@angular/material' as mat;
+
 :root {
   --color-bg: #fff;
   --color-panel: #f7f7f5;
@@ -6,8 +8,42 @@
   --color-text: #1c1c1a;
   --color-muted: #63635e;
   --color-accent: #0f6b5c;
+  --color-accent-soft: #e6f1ee;
   --color-error: #a3352c;
+  --status-saved: #8a8a84;
+  --status-applied: #2f6fb3;
+  --status-interview: #b7791f;
+  --status-offer: #2e7d4f;
+  --status-rejected: #b0483f;
   --radius: 5px;
+}
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: mat.$cyan-palette,
+      typography: system-ui,
+      density: -3,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: var(--color-accent),
+      on-primary: #fff,
+      error: var(--color-error),
+      surface: var(--color-bg),
+      surface-container: var(--color-bg),
+      on-surface: var(--color-text),
+      on-surface-variant: var(--color-muted),
+      outline: var(--color-control),
+      secondary-container: var(--color-accent-soft),
+      on-secondary-container: var(--color-text),
+      corner-extra-small: var(--radius),
+      corner-full: var(--radius),
+    )
+  );
 }
 
 *,
@@ -30,18 +66,8 @@ h1 {
   font-size: 16px;
 }
 
-:focus-visible {
+a:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
-}
-
-input,
-select,
-button {
-  padding: 5px 8px;
-  border: 1px solid var(--color-control);
-  border-radius: var(--radius);
-  background: var(--color-bg);
-  color: inherit;
-  font: inherit;
 }

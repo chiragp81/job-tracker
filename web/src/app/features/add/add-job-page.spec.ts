@@ -1,4 +1,7 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { MatMenuHarness } from '@angular/material/menu/testing';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appConfig } from '../../app.config';
@@ -10,10 +13,10 @@ describe('Adding a job and updating its status', () => {
   let page: HTMLElement;
   let store: JobsStore;
 
-  const fill = (id: string, value: string, event = 'input') => {
-    const control = page.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
+  const fill = (id: string, value: string) => {
+    const control = page.querySelector<HTMLInputElement>(`#${id}`)!;
     control.value = value;
-    control.dispatchEvent(new Event(event));
+    control.dispatchEvent(new Event('input'));
   };
   const submit = async () => {
     page.querySelector('form')!.dispatchEvent(new Event('submit'));
@@ -49,23 +52,26 @@ describe('Adding a job and updating its status', () => {
     fill('url', 'not a link');
     await submit();
 
-    expect(page.querySelectorAll('.error')).toHaveLength(3);
+    expect(page.querySelectorAll('mat-error')).toHaveLength(3);
     expect(store.jobs()).toHaveLength(before);
   });
 
   it('dates a saved job when its status changes to applied', async () => {
     fill('company', 'Acme');
     fill('role', 'Angular Developer');
-    fill('status', 'saved', 'change');
+    const status = await TestbedHarnessEnvironment.loader(harness.fixture).getHarness(
+      MatSelectHarness,
+    );
+    await status.clickOptions({ text: 'Saved' });
     await submit();
     expect(added().appliedOn).toBeNull();
 
     await harness.navigateByUrl('/list');
     await harness.fixture.whenStable();
-    const select = page.querySelector<HTMLSelectElement>('[aria-label="Status of Acme"]')!;
-    select.value = 'applied';
-    select.dispatchEvent(new Event('change'));
-    await harness.fixture.whenStable();
+    const menu = await TestbedHarnessEnvironment.loader(harness.fixture).getHarness(
+      MatMenuHarness.with({ selector: '[aria-label="Status of Acme: Saved"]' }),
+    );
+    await menu.clickItem({ text: 'Applied' });
 
     expect(added()).toMatchObject({ status: 'applied', appliedOn: toIsoDay(new Date()) });
     expect(added().timeline.map((change) => change.status)).toEqual(['saved', 'applied']);

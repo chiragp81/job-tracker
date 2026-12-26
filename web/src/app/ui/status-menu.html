@@ -1,0 +1,25 @@
+<button
+  type="button"
+  class="trigger"
+  [matMenuTriggerFor]="menu"
+  [attr.aria-label]="'Status of ' + job().company + ': ' + labels[job().status]"
+>
+  <span class="dot" [style.background]="'var(--status-' + job().status + ')'"></span>
+  {{ labels[job().status] }}
+  <span class="caret"></span>
+</button>
+
+<mat-menu #menu="matMenu">
+  @for (status of statuses; track status) {
+    <button
+      mat-menu-item
+      role="menuitemradio"
+      [attr.aria-checked]="status === job().status"
+      [class.current]="status === job().status"
+      (click)="change(status)"
+    >
+      <span class="dot" [style.background]="'var(--status-' + status + ')'"></span>
+      {{ labels[status] }}
+    </button>
+  }
+</mat-menu>

@@ -1,71 +1,43 @@
 <h1>Add job</h1>
 
 <form [formGroup]="form" (ngSubmit)="save()">
-  <div class="field">
-    <label for="company">Company</label>
-    <input
-      id="company"
-      formControlName="company"
-      autocomplete="off"
-      required
-      [attr.aria-invalid]="showError('company')"
-      [attr.aria-describedby]="showError('company') ? 'company-error' : null"
-    />
-    @if (showError('company')) {
-      <p class="error" id="company-error">Enter the company name.</p>
-    }
-  </div>
+  <mat-form-field appearance="outline">
+    <mat-label>Company</mat-label>
+    <input matInput id="company" formControlName="company" autocomplete="off" required />
+    <mat-error>Enter the company name.</mat-error>
+  </mat-form-field>
 
-  <div class="field">
-    <label for="role">Role</label>
-    <input
-      id="role"
-      formControlName="role"
-      autocomplete="off"
-      required
-      [attr.aria-invalid]="showError('role')"
-      [attr.aria-describedby]="showError('role') ? 'role-error' : null"
-    />
-    @if (showError('role')) {
-      <p class="error" id="role-error">Enter the role.</p>
-    }
-  </div>
+  <mat-form-field appearance="outline">
+    <mat-label>Role</mat-label>
+    <input matInput id="role" formControlName="role" autocomplete="off" required />
+    <mat-error>Enter the role.</mat-error>
+  </mat-form-field>
 
-  <div class="field">
-    <label for="url">Job link (optional)</label>
-    <input
-      id="url"
-      type="url"
-      formControlName="url"
-      autocomplete="off"
-      placeholder="https://"
-      [attr.aria-invalid]="showError('url')"
-      [attr.aria-describedby]="showError('url') ? 'url-error' : null"
-    />
-    @if (showError('url')) {
-      <p class="error" id="url-error">Use a full link starting with https:// or http://.</p>
-    }
-  </div>
+  <mat-form-field appearance="outline">
+    <mat-label>Job link (optional)</mat-label>
+    <input matInput id="url" type="url" formControlName="url" autocomplete="off" />
+    <mat-error>Use a full link starting with https:// or http://.</mat-error>
+  </mat-form-field>
 
-  <div class="field">
-    <label for="city">City (optional)</label>
-    <input id="city" formControlName="city" autocomplete="off" />
-  </div>
+  <mat-form-field appearance="outline">
+    <mat-label>City (optional)</mat-label>
+    <input matInput id="city" formControlName="city" autocomplete="off" />
+  </mat-form-field>
 
-  <div class="field">
-    <label for="status">Status</label>
-    <select id="status" formControlName="status">
+  <mat-form-field appearance="outline">
+    <mat-label>Status</mat-label>
+    <mat-select formControlName="status">
       @for (status of statuses; track status) {
-        <option [value]="status">{{ labels[status] }}</option>
+        <mat-option [value]="status">{{ labels[status] }}</mat-option>
       }
-    </select>
-  </div>
+    </mat-select>
+  </mat-form-field>
 
   @if (form.controls.status.value !== 'saved') {
-    <div class="field">
-      <label for="applied-on">Applied on</label>
-      <input id="applied-on" type="date" formControlName="appliedOn" />
-    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>Applied on</mat-label>
+      <input matInput type="date" formControlName="appliedOn" />
+    </mat-form-field>
   }
 
   @if (failed()) {
@@ -73,7 +45,7 @@
   }
 
   <div class="actions">
-    <button type="submit" class="primary">Save job</button>
-    <a routerLink="/board">Cancel</a>
+    <button matButton="filled" type="submit">Save job</button>
+    <a matButton routerLink="/board">Cancel</a>
   </div>
 </form>

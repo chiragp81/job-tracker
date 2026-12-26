@@ -1,5 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { toIsoDay } from '../../core/iso-day';
 import { JOB_STATUS_LABELS, JOB_STATUSES, JobStatus } from '../../core/jobs/job.model';
@@ -10,7 +14,14 @@ const WEB_ADDRESS = /^\s*https?:\/\/\S+\s*$/i;
 
 @Component({
   selector: 'app-add-job-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
   templateUrl: './add-job-page.html',
   styleUrl: './add-job-page.scss',
 })
@@ -29,11 +40,6 @@ export class AddJobPage {
     status: ['applied' as JobStatus],
     appliedOn: [toIsoDay(new Date())],
   });
-
-  protected showError(name: 'company' | 'role' | 'url'): boolean {
-    const control = this.form.controls[name];
-    return control.invalid && control.touched;
-  }
 
   protected async save(): Promise<void> {
     if (this.form.invalid) {

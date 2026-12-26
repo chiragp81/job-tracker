@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { JOB_STATUS_LABELS } from '../../core/jobs/job.model';
 import { JobsStore } from '../../core/jobs/jobs.store';
-import { StatusSelect } from '../../ui/status-select';
+import { StatusMenu } from '../../ui/status-menu';
 
 @Component({
   selector: 'app-board-page',
-  imports: [StatusSelect],
+  imports: [StatusMenu],
   templateUrl: './board-page.html',
   styleUrl: './board-page.scss',
 })
