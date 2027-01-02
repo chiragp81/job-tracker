@@ -1,14 +1,31 @@
 <h1>Board</h1>
 
-<div class="columns">
+<app-job-filters />
+
+<div class="columns" cdkDropListGroup>
   @for (column of columns(); track column.status) {
     <section>
       <h2>{{ labels[column.status] }} ({{ column.jobs.length }})</h2>
-      <ul>
+      <ul
+        cdkDropList
+        cdkDropListSortingDisabled
+        [cdkDropListData]="column.status"
+        (cdkDropListDropped)="drop($event)"
+      >
         @for (job of column.jobs; track job.id) {
-          <li>
+          <li cdkDrag [cdkDragData]="job">
             <a class="company" [routerLink]="['/jobs', job.id]">{{ job.company }}</a>
             <span class="role">{{ job.role }}</span>
+            @if (job.channel || job.city) {
+              <span class="meta">
+                {{ job.channel ? channelLabels[job.channel] : '' }}
+                @if (job.channel && job.city) {
+                  ·
+                }
+                {{ job.city }}
+              </span>
+            }
+            <app-due-badge [job]="job" />
             <app-status-menu [job]="job" />
           </li>
         }

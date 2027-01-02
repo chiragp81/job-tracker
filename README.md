@@ -2,11 +2,21 @@
 
 Track job applications across cities: a board, a table and a map of where each role is.
 
-Work in progress. The structure, data layer and demo data are in place; the screens are still basic.
+Work in progress. It runs in the browser today; accounts, an API and automatic updates from email are planned.
+
+## Features
+
+- Board with drag and drop between stages, and a table of the same jobs.
+- Quick add: only company and role are required. Applied jobs get a follow-up planned a week later.
+- Where you applied (Naukri, LinkedIn, referral and so on), salary in LPA, work mode and notes.
+- Next step with a due date, highlighted when it is due today or overdue.
+- Follow-up counter with a rule from real use: after two follow-ups without a reply, close the job.
+- A reason when a job closes, and a history of every status change.
+- Search by company or role, and filter by channel.
 
 ## Stack
 
-- Angular 22, TypeScript 6, Signals, Angular Material
+- Angular 22, TypeScript 6, Signals, Angular Material and CDK drag and drop
 - Vitest for unit tests, ESLint and Prettier
 - Node 24 (see `.nvmrc`)
 

@@ -1,5 +1,7 @@
 <h1>List</h1>
 
+<app-job-filters />
+
 <div class="scroll">
   <table>
     <thead>
@@ -7,8 +9,11 @@
         <th scope="col">Company</th>
         <th scope="col">Role</th>
         <th scope="col">Status</th>
+        <th scope="col">Applied through</th>
         <th scope="col">City</th>
         <th scope="col">Applied</th>
+        <th scope="col">Next step</th>
+        <th scope="col">Job post</th>
       </tr>
     </thead>
     <tbody>
@@ -19,8 +24,25 @@
           </td>
           <td>{{ job.role }}</td>
           <td><app-status-menu [job]="job" /></td>
+          <td>{{ job.channel ? channelLabels[job.channel] : 'Not set' }}</td>
           <td>{{ job.city ?? (job.workMode === 'remote' ? 'Remote' : 'Not set') }}</td>
           <td>{{ job.appliedOn ? (job.appliedOn | date: 'd MMM y') : 'Not yet' }}</td>
+          <td><app-due-badge [job]="job" /></td>
+          <td>
+            @if (job.url) {
+              <a
+                [href]="job.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="'Open the job post for ' + job.company"
+                >Open</a
+              >
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8">No jobs match.</td>
         </tr>
       }
     </tbody>

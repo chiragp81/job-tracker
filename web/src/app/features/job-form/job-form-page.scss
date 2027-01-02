@@ -31,8 +31,9 @@ h2 {
 }
 
 .delete {
+  --mat-button-text-label-text-color: var(--color-error);
+
   margin-left: auto;
-  color: var(--color-error);
 }
 
 section {
