@@ -6,7 +6,7 @@ import { JobsRepository } from './jobs.repository';
 const STORAGE_KEY = 'job-tracker.jobs.v1';
 
 /** Keeps jobs in this browser. The first visit starts with the demo jobs. */
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class LocalJobsRepository extends JobsRepository {
   async list(): Promise<Job[]> {
     return this.read() ?? this.create(demoJobs(new Date()));

@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  max-width: 640px;
+}
+
+.file {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+
+section {
+  padding-top: 8px;
+  border-top: 1px solid var(--color-line);
+}
+
+h2 {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+h3 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+
+ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-error);
+}
+
+a {
+  color: var(--color-accent);
+}

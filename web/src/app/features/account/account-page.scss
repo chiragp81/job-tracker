@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  max-width: 440px;
+}
+
+.intro {
+  color: var(--color-muted);
+}
+
+form {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.error {
+  margin: 0 0 12px;
+  color: var(--color-error);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

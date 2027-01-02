@@ -2,6 +2,13 @@
 
 <app-job-filters />
 
+@if (empty()) {
+  <p class="empty">
+    No jobs yet. <a routerLink="/add">Add your first job</a> or
+    <a routerLink="/import">import a file</a>.
+  </p>
+}
+
 <div class="columns" cdkDropListGroup>
   @for (column of columns(); track column.status) {
     <section>

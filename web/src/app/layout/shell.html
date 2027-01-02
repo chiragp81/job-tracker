@@ -7,6 +7,19 @@
       }}</a>
     }
   </nav>
+
+  <div class="account">
+    @if (auth.user(); as user) {
+      <span class="who" [title]="user.email">{{ user.email }}</span>
+    } @else {
+      <span class="who">Demo mode: saved in this browser</span>
+    }
+    @if (auth.available) {
+      <a routerLink="/account" routerLinkActive="active">{{
+        auth.user() ? 'Account' : 'Sign in'
+      }}</a>
+    }
+  </div>
 </aside>
 
 <main>
