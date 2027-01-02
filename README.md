@@ -2,7 +2,7 @@
 
 Track job applications across cities: a board, a table and a map of where each role is.
 
-Work in progress. The web app runs in the browser today. The API with accounts is built and tested; connecting the two, and automatic updates from email, come next.
+Work in progress. The web app and the API work together: without an account it runs in the browser with sample jobs, and with one your jobs are saved on the server. Automatic updates from email come next.
 
 ## Features
 
@@ -13,6 +13,8 @@ Work in progress. The web app runs in the browser today. The API with accounts i
 - Follow-up counter with a rule from real use: after two follow-ups without a reply, close the job.
 - A reason when a job closes, and a history of every status change.
 - Search by company or role, and filter by channel.
+- Accounts: sign in to keep jobs on the server and see them on any device. Without one, the app runs in demo mode in the browser.
+- Import from a CSV or JSON file. Column names and values are matched loosely, rows that are already saved are left out, and anything it cannot read is listed before you import.
 
 ## Stack
 
@@ -36,7 +38,9 @@ Planned: Google Maps, updates from forwarded emails, Playwright end-to-end tests
 
 ## Data
 
-Pages read from `JobsStore`, which saves through `JobsRepository`. The current implementation keeps jobs in the browser and starts with demo jobs from invented companies. Anything that adds jobs supplies a `JobDraft`, so a form, an import or an API can be added without changing the pages.
+Pages read from `JobsStore`, which saves through `JobsRepository`. There are two implementations: one keeps jobs in the browser and starts with demo jobs from invented companies, the other calls the API. Which one is used depends on whether someone is signed in, so the pages are the same in both modes. Anything that adds jobs supplies a `JobDraft`: the form and the import do today, and email intake will later.
+
+The session token is kept in the browser's local storage and is sent only to the API's address.
 
 ## API
 
@@ -76,7 +80,7 @@ npm install
 npm start
 ```
 
-Then open http://localhost:4200.
+Then open http://localhost:4200. To use accounts locally, start the API as well; the development build expects it at http://localhost:3000.
 
 ## Checks
 
