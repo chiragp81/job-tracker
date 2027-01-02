@@ -1,0 +1,64 @@
+<h1>Import</h1>
+
+<p>
+  Bring in jobs you have tracked elsewhere. Choose a CSV file with a header row, or a JSON file.
+  Column names are matched loosely: for example "Company", "Role" or "Title", "Stage" or "Status",
+  "Location", "Date", "Next step", "Due", "Link" and "Notes". Only the company and role are needed.
+</p>
+
+<label class="file">
+  <span>Choose a file</span>
+  <input type="file" accept=".csv,.json,text/csv,application/json" (change)="choose($event)" />
+</label>
+
+@if (state() === 'done') {
+  <p role="status">
+    {{ imported() }} jobs imported.
+    <a routerLink="/board">Open the board</a>
+  </p>
+}
+
+@if (result(); as found) {
+  <section aria-live="polite">
+    <h2>{{ fileName() }}</h2>
+    <p>
+      {{ found.drafts.length }} jobs ready to import.
+      @if (found.duplicates > 0) {
+        {{ found.duplicates }} left out because they are already saved or repeated.
+      }
+    </p>
+
+    @if (found.skipped.length > 0) {
+      <h3>Not imported ({{ found.skipped.length }})</h3>
+      <ul>
+        @for (line of found.skipped.slice(0, 20); track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    }
+
+    @if (found.warnings.length > 0) {
+      <h3>Imported with a value left empty ({{ found.warnings.length }})</h3>
+      <ul>
+        @for (line of found.warnings.slice(0, 20); track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    }
+
+    @if (state() === 'failed') {
+      <p class="error" role="alert">
+        The jobs could not be saved. Nothing was imported; try again.
+      </p>
+    }
+
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="found.drafts.length === 0 || state() === 'saving'"
+      (click)="save()"
+    >
+      Import {{ found.drafts.length }} jobs
+    </button>
+  </section>
+}

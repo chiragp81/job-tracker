@@ -1,3 +1,7 @@
+.empty a {
+  color: var(--color-accent);
+}
+
 .columns {
   display: grid;
   grid-auto-columns: minmax(210px, 1fr);

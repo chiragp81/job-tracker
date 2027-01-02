@@ -37,6 +37,11 @@ export const routes: Routes = [
         title: 'Account | Job Tracker',
         loadComponent: () => import('./features/account/account-page').then((m) => m.AccountPage),
       },
+      {
+        path: 'import',
+        title: 'Import | Job Tracker',
+        loadComponent: () => import('./features/import/import-page').then((m) => m.ImportPage),
+      },
       { path: '**', redirectTo: 'board' },
     ],
   },
