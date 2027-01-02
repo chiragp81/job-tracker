@@ -15,11 +15,7 @@
       @for (job of jobs(); track job.id) {
         <tr>
           <td>
-            @if (job.url) {
-              <a [href]="job.url" target="_blank" rel="noopener noreferrer">{{ job.company }}</a>
-            } @else {
-              {{ job.company }}
-            }
+            <a [routerLink]="['/jobs', job.id]">{{ job.company }}</a>
           </td>
           <td>{{ job.role }}</td>
           <td><app-status-menu [job]="job" /></td>

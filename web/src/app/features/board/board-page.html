@@ -7,7 +7,7 @@
       <ul>
         @for (job of column.jobs; track job.id) {
           <li>
-            <strong>{{ job.company }}</strong>
+            <a class="company" [routerLink]="['/jobs', job.id]">{{ job.company }}</a>
             <span class="role">{{ job.role }}</span>
             <app-status-menu [job]="job" />
           </li>

@@ -38,6 +38,16 @@ app-status-menu {
   margin-top: 8px;
 }
 
+.company {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .role {
   color: var(--color-muted);
 }
