@@ -25,7 +25,12 @@ export const routes: Routes = [
       {
         path: 'add',
         title: 'Add job | Job Tracker',
-        loadComponent: () => import('./features/add/add-job-page').then((m) => m.AddJobPage),
+        loadComponent: () => import('./features/job-form/job-form-page').then((m) => m.JobFormPage),
+      },
+      {
+        path: 'jobs/:id',
+        title: 'Edit job | Job Tracker',
+        loadComponent: () => import('./features/job-form/job-form-page').then((m) => m.JobFormPage),
       },
       { path: '**', redirectTo: 'board' },
     ],

@@ -1,6 +1,15 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { toIsoDay } from '../iso-day';
-import { Job, JOB_STATUSES, JobDraft, JobStatus, updateJob } from './job.model';
+import { afterFollowUp } from './follow-up';
+import {
+  Job,
+  JOB_STATUSES,
+  JobChannel,
+  JobDraft,
+  JobStatus,
+  MAX_FOLLOW_UPS,
+  updateJob,
+} from './job.model';
 import { JobsRepository } from './jobs.repository';
 
 /** Shared job state. Pages read the signals and change data only through these methods. */
@@ -12,13 +21,27 @@ export class JobsStore {
 
   private readonly statusFailed = signal(false);
 
+  /** Text to find in the company or role; empty shows everything. */
+  readonly search = signal('');
+  readonly channelFilter = signal<JobChannel | null>(null);
+
   readonly jobs = this.items.asReadonly();
   readonly state = this.loadState.asReadonly();
   readonly statusSaveFailed = this.statusFailed.asReadonly();
+  /** The jobs matching the search text and channel filter. */
+  readonly visibleJobs = computed(() => {
+    const text = this.search().trim().toLowerCase();
+    const channel = this.channelFilter();
+    return this.items().filter(
+      (job) =>
+        (!channel || job.channel === channel) &&
+        (!text || `${job.company} ${job.role}`.toLowerCase().includes(text)),
+    );
+  });
   readonly columns = computed(() =>
     JOB_STATUSES.map((status) => ({
       status,
-      jobs: this.items().filter((job) => job.status === status),
+      jobs: this.visibleJobs().filter((job) => job.status === status),
     })),
   );
 
@@ -61,6 +84,14 @@ export class JobsStore {
       this.statusFailed.set(false);
     } catch {
       this.statusFailed.set(true);
+    }
+  }
+
+  /** Counts a follow-up sent today and plans the next step. Does nothing once the limit is reached. */
+  async logFollowUp(id: string): Promise<void> {
+    const job = this.items().find((item) => item.id === id);
+    if (job && job.followUps < MAX_FOLLOW_UPS) {
+      await this.update(id, afterFollowUp(job, toIsoDay(new Date())));
     }
   }
 

@@ -1,0 +1,172 @@
+<h1>{{ job() ? 'Edit job' : 'Add job' }}</h1>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-form-field appearance="outline">
+    <mat-label>Company</mat-label>
+    <input matInput id="company" formControlName="company" autocomplete="off" required />
+    <mat-error>Enter the company name.</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Role</mat-label>
+    <input matInput id="role" formControlName="role" autocomplete="off" required />
+    <mat-error>Enter the role.</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Job link (optional)</mat-label>
+    <input matInput id="url" type="url" formControlName="url" autocomplete="off" />
+    <mat-error>Use a full link starting with https:// or http://.</mat-error>
+  </mat-form-field>
+
+  <div class="pair">
+    <mat-form-field appearance="outline">
+      <mat-label>Applied through</mat-label>
+      <mat-select id="channel" formControlName="channel">
+        <mat-option [value]="null">Not set</mat-option>
+        @for (channel of channels; track channel) {
+          <mat-option [value]="channel">{{ channelLabels[channel] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Status</mat-label>
+      <mat-select id="status" formControlName="status">
+        @for (option of statuses; track option) {
+          <mat-option [value]="option">{{ statusLabels[option] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (status() !== 'saved') {
+    <mat-form-field appearance="outline">
+      <mat-label>Applied on</mat-label>
+      <input matInput type="date" formControlName="appliedOn" />
+    </mat-form-field>
+  }
+
+  @if (status() === 'rejected') {
+    <mat-form-field appearance="outline">
+      <mat-label>Why it closed</mat-label>
+      <mat-select id="close-reason" formControlName="closeReason">
+        <mat-option [value]="null">Not set</mat-option>
+        @for (reason of closeReasons; track reason) {
+          <mat-option [value]="reason">{{ closeReasonLabels[reason] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <h2>More details</h2>
+
+  <div class="pair">
+    <mat-form-field appearance="outline">
+      <mat-label>City</mat-label>
+      <input matInput id="city" formControlName="city" autocomplete="off" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Work mode</mat-label>
+      <mat-select formControlName="workMode">
+        <mat-option [value]="null">Not set</mat-option>
+        @for (mode of workModes; track mode) {
+          <mat-option [value]="mode">{{ workModeLabels[mode] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="pair">
+    <mat-form-field appearance="outline">
+      <mat-label>Salary from (LPA)</mat-label>
+      <input
+        matInput
+        id="salary-min"
+        type="number"
+        min="0"
+        step="0.5"
+        formControlName="salaryMinLpa"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Salary to (LPA)</mat-label>
+      <input
+        matInput
+        id="salary-max"
+        type="number"
+        min="0"
+        step="0.5"
+        formControlName="salaryMaxLpa"
+      />
+    </mat-form-field>
+  </div>
+  @if (form.hasError('salaryRange')) {
+    <p class="error" role="alert">"Salary to" must not be lower than "Salary from".</p>
+  }
+
+  @if (status() !== 'rejected') {
+    <div class="pair">
+      <mat-form-field appearance="outline">
+        <mat-label>Next step</mat-label>
+        <input matInput id="next-action" formControlName="nextAction" autocomplete="off" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Due on</mat-label>
+        <input matInput id="next-action-on" type="date" formControlName="nextActionOn" />
+      </mat-form-field>
+    </div>
+  }
+
+  <mat-form-field appearance="outline">
+    <mat-label>Notes</mat-label>
+    <textarea matInput id="notes" rows="4" formControlName="notes"></textarea>
+  </mat-form-field>
+
+  @if (failed()) {
+    <p class="error" role="alert">That could not be saved. Please try again.</p>
+  }
+
+  <div class="actions">
+    <button matButton="filled" type="submit">{{ job() ? 'Save changes' : 'Save job' }}</button>
+    <a matButton routerLink="/board">Cancel</a>
+    @if (job()) {
+      <button matButton type="button" class="delete" (click)="remove()">Delete job</button>
+    }
+  </div>
+</form>
+
+@if (job(); as current) {
+  <section aria-labelledby="follow-ups-heading">
+    <h2 id="follow-ups-heading">Follow-ups</h2>
+    <p>
+      {{ current.followUps }} of {{ maxFollowUps }} sent.
+      @if (current.followUps >= maxFollowUps) {
+        If there is still no reply, close the job.
+      }
+    </p>
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="current.followUps >= maxFollowUps || current.status === 'rejected'"
+      (click)="logFollowUp()"
+    >
+      I sent a follow-up today
+    </button>
+  </section>
+
+  <section aria-labelledby="history-heading">
+    <h2 id="history-heading">History</h2>
+    <ol class="history">
+      @for (change of current.timeline; track change.at) {
+        <li>
+          <span>{{ statusLabels[change.status] }}</span>
+          <time [attr.datetime]="change.at">{{ change.at | date: 'd MMM y, h:mm a' }}</time>
+        </li>
+      }
+    </ol>
+  </section>
+}

@@ -37,6 +37,30 @@ describe('JobsStore', () => {
     expect(store.jobs()[0]).toEqual(job);
   });
 
+  it('filters by search text and channel together', () => {
+    store.search.set('  ANGULAR ');
+    store.channelFilter.set('linkedin');
+
+    const visible = store.visibleJobs();
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.every((job) => job.channel === 'linkedin' && /angular/i.test(job.role))).toBe(
+      true,
+    );
+    expect(store.columns().flatMap((column) => column.jobs)).toHaveLength(visible.length);
+  });
+
+  it('stops counting follow-ups at the limit', async () => {
+    const job = store.jobs().find((item) => item.followUps === 0)!;
+
+    await store.logFollowUp(job.id);
+    await store.logFollowUp(job.id);
+    await store.logFollowUp(job.id);
+
+    const updated = store.jobs().find((item) => item.id === job.id)!;
+    expect(updated.followUps).toBe(2);
+    expect(updated.nextAction).toBe('Close if no reply');
+  });
+
   it('reports a failed load', async () => {
     vi.spyOn(repository, 'list').mockRejectedValue(new Error('offline'));
 
