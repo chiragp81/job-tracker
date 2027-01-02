@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { demoJobs } from './demo-jobs';
-import { createJob, Job, JobDraft, updateJob } from './job.model';
+import { createJob, Job, JobDraft, updateJob, withDefaults } from './job.model';
 import { JobsRepository } from './jobs.repository';
 
 const STORAGE_KEY = 'job-tracker.jobs.v1';
@@ -37,7 +37,7 @@ export class LocalJobsRepository extends JobsRepository {
   /** Null means nothing was ever saved. Unreadable data throws, so it is never overwritten by the demo. */
   private read(): Job[] | null {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === null ? null : (JSON.parse(stored) as Job[]);
+    return stored === null ? null : (JSON.parse(stored) as Job[]).map(withDefaults);
   }
 
   private write(jobs: Job[]): void {

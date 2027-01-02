@@ -35,6 +35,32 @@ describe('LocalJobsRepository', () => {
     expect((await repository.list()).find((item) => item.id === job.id)).toEqual(moved);
   });
 
+  it('fills in new fields for jobs saved by an earlier version', async () => {
+    const [job] = await repository.list();
+    const older: Record<string, unknown> = { ...job };
+    const added = ['channel', 'salaryMinLpa', 'salaryMaxLpa', 'followUps', 'closeReason'];
+    added.forEach((field) => delete older[field]);
+    localStorage.setItem('job-tracker.jobs.v1', JSON.stringify([older]));
+
+    expect(await repository.list()).toEqual([
+      {
+        ...older,
+        channel: null,
+        salaryMinLpa: null,
+        salaryMaxLpa: null,
+        followUps: 0,
+        closeReason: null,
+      },
+    ]);
+  });
+
+  it('clears the close reason when a rejected job is reopened', async () => {
+    const rejected = (await repository.list()).find((job) => job.status === 'rejected')!;
+    expect(rejected.closeReason).not.toBeNull();
+
+    expect((await repository.update(rejected.id, { status: 'applied' })).closeReason).toBeNull();
+  });
+
   it('rejects unreadable data without overwriting it', async () => {
     localStorage.setItem('job-tracker.jobs.v1', 'not json');
 

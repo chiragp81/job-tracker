@@ -4,3 +4,8 @@ export function toIsoDay(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
 }
+
+export function addDays(isoDay: string, days: number): string {
+  const [year, month, day] = isoDay.split('-').map(Number);
+  return toIsoDay(new Date(year, month - 1, day + days));
+}
