@@ -2,7 +2,7 @@
 
 Track job applications across cities: a board, a table and a map of where each role is.
 
-Work in progress. It runs in the browser today; accounts, an API and automatic updates from email are planned.
+Work in progress. The web app runs in the browser today. The API with accounts is built and tested; connecting the two, and automatic updates from email, come next.
 
 ## Features
 
@@ -18,9 +18,10 @@ Work in progress. It runs in the browser today; accounts, an API and automatic u
 
 - Angular 22, TypeScript 6, Signals, Angular Material and CDK drag and drop
 - Vitest for unit tests, ESLint and Prettier
+- NestJS 12 API with MongoDB (Mongoose), JWT login and Zod validation
 - Node 24 (see `.nvmrc`)
 
-Planned: Google Maps, a NestJS + MongoDB API, Playwright end-to-end tests.
+Planned: Google Maps, updates from forwarded emails, Playwright end-to-end tests.
 
 ## Layout
 
@@ -28,13 +29,46 @@ Planned: Google Maps, a NestJS + MongoDB API, Playwright end-to-end tests.
   - `src/app/core/jobs/` holds the job model, storage and shared state.
   - `src/app/features/` has one folder per page, each loaded on demand.
   - `src/app/layout/` is the frame around the pages.
+- `api/` is the NestJS API.
+  - `src/auth/` registers users, logs them in and guards every other route.
+  - `src/jobs/` stores jobs; each user can reach only their own.
 - `design/mock/` is the static HTML mock the screens are built from.
 
 ## Data
 
 Pages read from `JobsStore`, which saves through `JobsRepository`. The current implementation keeps jobs in the browser and starts with demo jobs from invented companies. Anything that adds jobs supplies a `JobDraft`, so a form, an import or an API can be added without changing the pages.
 
-## Run locally
+## API
+
+| Route | What it does |
+| --- | --- |
+| `POST /auth/register`, `POST /auth/login` | Return an access token and the user |
+| `GET /auth/me` | The signed-in user |
+| `GET /jobs` | The user's jobs, oldest first |
+| `POST /jobs`, `POST /jobs/batch` | Add one job, or up to 500 at once |
+| `PATCH /jobs/:id`, `DELETE /jobs/:id` | Change or remove a job |
+| `GET /health` | Uptime check |
+
+Choices worth knowing:
+
+- Passwords are hashed with scrypt from Node's own crypto module, so there is no native add-on to build.
+- Login does the same work for an unknown email as for a wrong password, and sign-in attempts are rate limited.
+- Every request body is checked against a Zod schema; unknown fields are rejected.
+- Another user's job is reported as "not found", the same as one that does not exist.
+- The app refuses to start if a setting is missing or the token secret is too short.
+
+To run it you need MongoDB on your machine:
+
+```bash
+cd api
+cp .env.example .env   # then set JWT_SECRET
+npm install
+npm run start:dev
+```
+
+Tests: `npm test` for unit tests, `npm run test:e2e` for end-to-end tests against a separate test database.
+
+## Run the web app locally
 
 ```bash
 cd web
